@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Strand</title><link rel="stylesheet" href="ui.css">
+<style>
+body{width:370px;background:var(--panel)}
+header,section,footer{padding:12px 14px}header{display:flex;align-items:center;gap:8px}
+section{border-top:1px solid var(--line)}section h3{margin-bottom:8px}
+.job{display:grid;gap:4px;padding:6px 0}.job .row{flex-wrap:nowrap}
+.job button{padding:2px 9px}
+.list{max-height:190px;overflow:auto}
+.media{display:flex;width:100%;gap:10px;align-items:baseline;border:0;padding:7px 8px;margin:0 -8px;width:calc(100% + 16px);text-align:left}
+footer{border-top:1px solid var(--line);display:grid;gap:10px}
+</style></head><body>
+<header><img src="icons/32.png" width="22" height="22" alt=""><h1 class="grow">Strand</h1><button id="add" class="main">Add download</button></header>
+<section><h3>Downloading</h3><div id="jobs" class="list"></div></section>
+<section><h3>Media on this page</h3><div id="media" class="list"></div></section>
+<footer>
+<label class="check"><input type="checkbox" id="intercept"><span>Take over downloads from Chrome</span></label>
+<label class="check"><input type="checkbox" id="limit"><span id="limitText">Limit speed</span></label>
+<div class="row"><button id="open" class="grow">Open manager</button><button id="grab" class="grow">Grab links on page</button></div>
+<p id="msg" class="bad small" role="status" hidden></p>
+</footer><script type="module" src="popup.js"></script></body></html>

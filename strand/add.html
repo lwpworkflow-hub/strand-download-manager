@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Add download</title><link rel="stylesheet" href="ui.css">
+<style>
+body{background:var(--panel)}form{display:grid;gap:14px;padding:18px 20px}
+textarea{width:100%;height:76px;resize:vertical;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field input,.field select{width:100%}
+#facts{min-height:42px;padding:10px 12px;background:var(--bg);border-radius:6px;overflow-wrap:anywhere}
+</style></head><body><form id="f">
+<h1>Add download</h1>
+<label class="field"><span>Address. Put several on separate lines, or use a range such as photo[001-120].jpg</span><textarea id="url" spellcheck="false" autofocus></textarea></label>
+<p id="facts" role="status" class="soft">Paste a link to check the file.</p>
+<div id="one" hidden style="display:grid;gap:14px">
+<label class="field" id="qBox" hidden><span>Quality</span><select id="quality"></select></label>
+<label class="field"><span>File name</span><input id="name" spellcheck="false"></label></div>
+<div class="two">
+<label class="field"><span>Category</span><select id="cat"></select></label>
+<label class="field"><span>Connections</span><select id="conn"></select></label></div>
+<label class="field"><span>Folder inside Downloads. Leave empty to use the category folder</span><input id="folder" spellcheck="false"></label>
+<label class="check"><input type="checkbox" id="saveAs"><span>Ask where to save it when the download finishes</span></label>
+<div class="row"><button class="main" id="now">Start download</button><button type="button" id="later">Download later</button><span class="grow"></span><button type="button" id="chrome" hidden>Use Chrome instead</button><button type="button" id="cancel">Cancel</button></div>
+</form><script type="module" src="add.js"></script></body></html>

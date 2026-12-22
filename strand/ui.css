@@ -1,0 +1,24 @@
+:root{color-scheme:light dark;
+  --bg:#eef2f5;--panel:#fff;--ink:#15202b;--soft:#526271;--line:#d3dce3;--hover:#e6ecf0;--pick:#dbe7ee;--run:#c8401c;--done:#2b7a5c;--track:#dde4e9;--bad:#a8201a;--btn:#15202b;--btnink:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#10181f;--panel:#18232d;--ink:#e8eef2;--soft:#9fb0bd;--line:#2c3b48;--hover:#22303c;--pick:#263b4a;--run:#ff8a65;--done:#62c39d;--track:#2c3b48;--bad:#ff9a8f;--btn:#e8eef2;--btnink:#15202b}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3{margin:0;line-height:1.25;text-wrap:balance}h1{font-size:18px}h2{font-size:16px}h3{font-size:14px}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:6px 12px;white-space:nowrap}
+button:hover:not(:disabled){background:var(--hover)}
+button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--btn);border-color:var(--btn);color:var(--btnink);font-weight:600}
+button.main:hover:not(:disabled){background:var(--btn);opacity:.88}
+button.link{border:0;background:none;padding:2px 0;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+input:not([type=checkbox]),select,textarea{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:6px 9px;min-width:0}
+input[type=checkbox]{accent-color:var(--run);width:16px;height:16px;margin:0;flex:none}
+:focus-visible{outline:2px solid var(--run);outline-offset:1px}
+label.check{display:flex;gap:9px;align-items:flex-start}label.check input{margin-top:2px}
+.soft{color:var(--soft)}.bad{color:var(--bad)}.small{font-size:12.5px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1;min-width:0}
+.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.field{display:grid;gap:4px}.field>span{color:var(--soft);font-size:12.5px}
+canvas.strand{display:block;width:100%;height:8px;border-radius:4px}

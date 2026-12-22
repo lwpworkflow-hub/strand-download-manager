@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Strand Download Manager</title><link rel="icon" href="icons/32.png"><link rel="stylesheet" href="ui.css">
+<style>
+body{height:100vh;display:grid;grid-template:auto 1fr/200px 1fr}
+#bar{grid-column:1/-1;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#bar button{padding:6px 10px}#search{width:170px}#bar .brand{display:flex;gap:9px;align-items:center;width:176px}
+.gap{width:1px;height:22px;background:var(--line)}
+nav{padding:12px 8px;overflow:auto}nav button{display:flex;width:100%;border:0;background:none;justify-content:space-between;padding:6px 10px}
+nav button[aria-current=true]{background:var(--pick);font-weight:600}nav h3{margin:16px 10px 4px;color:var(--soft);font-weight:500;font-size:12.5px}
+#work{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--panel);border-left:1px solid var(--line)}
+#list{flex:1;overflow:auto;min-height:0}
+table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:720px}
+th{position:sticky;top:0;background:var(--panel);z-index:1;text-align:left;font-weight:500;font-size:12.5px;color:var(--soft);padding:8px 12px;border-bottom:1px solid var(--line)}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{cursor:default}tbody tr:hover td{background:var(--hover)}tbody tr[aria-selected=true] td{background:var(--pick)}
+th:nth-child(1){width:34%}th:nth-child(2){width:26%}th:nth-child(3){width:11%}th:nth-child(4){width:14%}
+.name{font-weight:600}td canvas{margin-bottom:4px}
+#empty{padding:56px 24px;text-align:center;display:grid;gap:12px;justify-items:center;color:var(--soft)}
+#empty h2{color:var(--ink)}#empty p{max-width:52ch}
+#detail{border-top:1px solid var(--line);padding:14px 16px;display:grid;gap:10px;max-height:44vh;overflow:auto}
+#detail canvas{height:22px}
+#facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px 18px}#facts div{display:grid}#facts span:first-child{color:var(--soft);font-size:12.5px}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:0;width:min(680px,94vw);max-height:88vh}
+dialog::backdrop{background:#0b1218a6}dialog form{display:grid;gap:18px;padding:20px 22px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:10px;min-width:0}legend{font-weight:600;padding:0;margin-bottom:8px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}.pair .field input,.pair select,fieldset textarea{width:100%}
+.cat{display:grid;grid-template-columns:120px 130px 1fr;gap:8px}
+.foot{position:sticky;bottom:0;background:var(--panel);padding:14px 0;margin-bottom:-20px;border-top:1px solid var(--line)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--btn);color:var(--btnink);padding:9px 16px;border-radius:6px;max-width:80vw;z-index:9}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}nav{display:flex;padding:6px 10px}nav h3{display:none}nav button{width:auto;gap:8px;white-space:nowrap}#work{border-left:0;border-top:1px solid var(--line)}#bar .brand{width:100%}.cat{grid-template-columns:1fr 1fr}.cat input:last-child{grid-column:1/-1}}
+</style></head><body>
+<div id="bar"><div class="brand"><img src="icons/32.png" width="24" height="24" alt=""><h1>Strand</h1></div>
+<button class="main" id="add">Add download</button><span class="gap"></span>
+<button id="resume">Resume</button><button id="pause">Pause</button><button id="later">Move to schedule</button><button id="remove">Remove</button><span class="gap"></span>
+<button id="qstart">Start scheduled</button><button id="qstop">Stop all</button>
+<span class="grow"></span><input id="search" type="search" placeholder="Search downloads" aria-label="Search downloads"><button id="prefs">Settings</button></div>
+<nav id="nav" aria-label="Filter downloads"></nav>
+<div id="work"><div id="list"><table aria-multiselectable="true"><thead><tr><th>File</th><th>Progress</th><th>Speed</th><th>Time left</th><th>Added</th></tr></thead><tbody id="rows"></tbody></table>
+<div id="empty" hidden><h2></h2><p></p></div></div>
+<section id="detail" hidden aria-label="Selected download"></section></div>
+
+<dialog id="settings"><form method="dialog" id="sf"><h2>Settings</h2>
+<fieldset><legend>Taking over downloads</legend>
+<label class="check"><input type="checkbox" name="intercept"><span>Take over downloads that Chrome starts</span></label>
+<label class="check"><input type="checkbox" name="showDialog"><span>Show the file details before starting</span></label>
+<label class="check"><input type="checkbox" name="allTypes"><span>Take over every file type, not only those listed under Categories</span></label>
+<label class="check"><input type="checkbox" name="chatFiles"><span>Sort and list files from ChatGPT, Claude, Gemini and Copilot, whatever their size</span></label>
+<label class="check"><input type="checkbox" name="overlay"><span>Show a download button on videos</span></label>
+<div class="pair"><label class="field"><span>Leave files smaller than (KB) to Chrome</span><input type="number" name="minSizeKB" min="0" max="10000000" required></label></div>
+<label class="field"><span>Never take over from these sites, one per line</span><textarea name="excludeSites" rows="2" spellcheck="false"></textarea></label></fieldset>
+<fieldset><legend>Speed</legend><div class="pair">
+<label class="field"><span>Connections per file</span><select name="connections"><option>1</option><option>2</option><option>4</option><option>6</option><option>8</option><option>12</option><option>16</option><option>24</option><option>32</option></select></label>
+<label class="field"><span>Files at the same time</span><input type="number" name="maxActive" min="1" max="20" required></label>
+<label class="field"><span>Tries after a lost connection</span><input type="number" name="retries" min="0" max="100" required></label></div>
+<label class="check"><input type="checkbox" name="limitOn"><span>Limit total speed</span></label>
+<div class="pair"><label class="field"><span>Limit (KB per second)</span><input type="number" name="limitKB" min="10" max="10000000" required></label></div></fieldset>
+<fieldset><legend>Schedule</legend>
+<label class="check"><input type="checkbox" name="s_on"><span>Start scheduled downloads automatically. Chrome must be open at that time</span></label>
+<div class="pair"><label class="field"><span>Start at</span><input type="time" name="s_start" required></label><label class="field"><span>Stop at</span><input type="time" name="s_stop" required></label><label class="check" style="padding-bottom:7px"><input type="checkbox" name="s_stopOn"><span>Use stop time</span></label></div>
+<div class="row" id="days"></div></fieldset>
+<fieldset><legend>Saving</legend>
+<label class="field"><span>Main folder inside Downloads. Leave empty for Downloads itself</span><input name="rootFolder" spellcheck="false"></label>
+<label class="check"><input type="checkbox" name="useCategoryFolders"><span>Sort files into category folders</span></label>
+<label class="check"><input type="checkbox" name="notify"><span>Show a notification when a download finishes or stops</span></label>
+<label class="check"><input type="checkbox" name="autoResume"><span>Continue unfinished downloads when Chrome starts</span></label></fieldset>
+<fieldset><legend>Categories</legend><p class="soft small">Name, folder, and file types separated by spaces</p><div id="cats" style="display:grid;gap:8px"></div><div><button type="button" id="addCat">Add category</button></div></fieldset>
+<fieldset><legend>Link list</legend><div class="row"><button type="button" id="export">Export links</button><button type="button" id="import">Import links</button><input type="file" id="file" accept=".txt,text/plain" hidden></div></fieldset>
+<div class="row foot"><button class="main" value="save">Save settings</button><button type="button" id="closeS">Cancel</button></div></form></dialog>
+
+<dialog id="relink"><form method="dialog"><h2>Refresh link</h2><p>Use this when a link has expired. The part you already have is kept if the new link points to the same file.</p>
+<label class="field"><span>New address</span><input id="newUrl" type="url" spellcheck="false"></label>
+<p id="relinkMsg" class="bad small" role="status"></p>
+<div class="row"><button type="button" class="main" id="useUrl">Use this address</button><button type="button" id="openPage">Open the page and catch the new link</button><button>Cancel</button></div></form></dialog>
+<dialog id="ask"><form method="dialog"><h2 id="askT"></h2><p id="askP"></p><div class="row"><button class="main" value="yes" id="askY"></button><button value="no">Cancel</button></div></form></dialog>
+<div id="toast" role="status" hidden></div><script type="module" src="manager.js"></script></body></html>
